@@ -1,7 +1,11 @@
 package domain;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import db.GestorBD;
 
 public class GestorTienda {
     private List<Usuario> usuarios;
@@ -15,7 +19,37 @@ public class GestorTienda {
         this.catalogo = new ArrayList<>();
         this.transacciones = new ArrayList<>();
         this.conversaciones = new ArrayList<>();
-        cargarDatosIniciales();
+        GestorBD.inicializarTablas();
+        cargarDatosDesdeBD();
+        if (this.usuarios.isEmpty()) {
+            cargarDatosIniciales();
+        }
+    }
+
+    private void cargarDatosDesdeBD() {
+        List<Usuario> usuariosBD = GestorBD.obtenerTodosLosUsuarios();
+        Map<String, Usuario> usuariosPorNombre = new HashMap<>();
+        for (Usuario u : usuariosBD) {
+            usuarios.add(u);
+            usuariosPorNombre.put(u.getNombreUsuario(), u);
+        }
+
+        List<Articulo> articulosBD = GestorBD.obtenerTodosLosArticulos(usuariosPorNombre);
+        Map<Integer, Articulo> articulosPorId = new HashMap<>();
+        for (Articulo a : articulosBD) {
+            catalogo.add(a);
+            articulosPorId.put(a.getId(), a);
+            a.getVendedor().publicarArticulo(a);
+        }
+
+        List<Transaccion> transaccionesBD = GestorBD.obtenerTodasLasTransacciones(usuariosPorNombre, articulosPorId);
+        for (Transaccion t : transaccionesBD) {
+            transacciones.add(t);
+            t.getComprador().agregarCompra(t);
+        }
+
+        GestorBD.cargarFavoritos(usuariosPorNombre, articulosPorId);
+        conversaciones.addAll(GestorBD.obtenerTodasLasConversaciones(usuariosPorNombre, articulosPorId));
     }
 
     private void cargarDatosIniciales() {
@@ -24,10 +58,12 @@ public class GestorTienda {
         Usuario u3 = new Usuario("TechStore", "tech@mail.com", "1234", "Barcelona");
         Usuario admin = new Usuario("admin", "admin@urbandeal.local", "Admin1234", "Bilbao", true);
 
-        usuarios.add(u1);
-        usuarios.add(u2);
-        usuarios.add(u3);
-        usuarios.add(admin);
+        Usuario[] iniciales = { u1, u2, u3, admin };
+        for (Usuario u : iniciales) {
+            if (GestorBD.insertarUsuario(u)) {
+                usuarios.add(u);
+            }
+        }
 
         publicarArticulo(new Articulo("Chaqueta vaquera", "Corte oversize, perfecta para entretiempo", "Levi's", "M", 25.00,
                 Categoria.MUJER, Subcategoria.ABRIGOS, EstadoArticulo.MUY_BUENO, u1, "resources/images/chaqueta.png"));
@@ -52,18 +88,22 @@ public class GestorTienda {
             }
         }
         Usuario nuevo = new Usuario(nombre, email, password, ciudad);
+        if (!GestorBD.insertarUsuario(nuevo)) {
+            return false;
+        }
         usuarios.add(nuevo);
         this.usuarioActivo = nuevo;
         return true;
     }
 
     public boolean iniciarSesion(String identificador, String password) {
-        for (Usuario u : usuarios) {
-            boolean coincideUsuario = u.getNombreUsuario().equalsIgnoreCase(identificador)
-                    || u.getEmail().equalsIgnoreCase(identificador);
-            if (coincideUsuario && u.getPassword().equals(password)) {
-                this.usuarioActivo = u;
-                return true;
+        Usuario encontradoBD = GestorBD.buscarUsuarioPorCredenciales(identificador, password);
+        if (encontradoBD != null) {
+            for (Usuario u : usuarios) {
+                if (u.getNombreUsuario().equalsIgnoreCase(encontradoBD.getNombreUsuario())) {
+                    this.usuarioActivo = u;
+                    return true;
+                }
             }
         }
         return false;
@@ -79,6 +119,28 @@ public class GestorTienda {
 
     public boolean esAdministradorActivo() {
         return usuarioActivo != null && usuarioActivo.esAdministrador();
+    }
+
+    public void recargarSaldo(double cantidad) {
+        if (usuarioActivo != null && cantidad > 0) {
+            usuarioActivo.ingresarSaldo(cantidad);
+            GestorBD.actualizarSaldoUsuario(usuarioActivo.getNombreUsuario(), usuarioActivo.getSaldo());
+        }
+    }
+
+    public boolean toggleFavorito(Articulo articulo) {
+        if (usuarioActivo == null || articulo == null) {
+            return false;
+        }
+        usuarioActivo.toggleFavorito(articulo);
+        boolean esFav = usuarioActivo.esFavorito(articulo);
+        if (esFav) {
+            GestorBD.insertarFavorito(usuarioActivo.getNombreUsuario(), articulo.getId());
+        } else {
+            GestorBD.eliminarFavorito(usuarioActivo.getNombreUsuario(), articulo.getId());
+        }
+        GestorBD.actualizarLikesArticulo(articulo.getId(), articulo.getLikes());
+        return esFav;
     }
 
     public List<EstadisticaUsuario> getEstadisticasUsuarios() {
@@ -124,44 +186,76 @@ public class GestorTienda {
     }
 
     public void publicarArticulo(Articulo art) {
+        GestorBD.insertarArticulo(art);
         catalogo.add(art);
         art.getVendedor().publicarArticulo(art);
     }
 
-    public List<Articulo> getArticulosDisponibles() {
-        List<Articulo> disponibles = new ArrayList<>();
-        for (Articulo a : catalogo) {
-            if (!a.isVendido()) {
-                disponibles.add(a);
-            }
+    public boolean actualizarPrecioArticulo(Articulo art, double nuevoPrecio) {
+        if (art == null || art.isVendido() || nuevoPrecio <= 0) {
+            return false;
         }
-        return disponibles;
+        if (GestorBD.actualizarPrecioArticulo(art.getId(), nuevoPrecio)) {
+            art.setPrecio(nuevoPrecio);
+            return true;
+        }
+        return false;
+    }
+
+    public boolean actualizarArticulo(Articulo art) {
+        if (art == null) {
+            return false;
+        }
+        return GestorBD.actualizarArticulo(art);
+    }
+
+    public boolean eliminarArticulo(Articulo art) {
+        if (art == null || art.isVendido()) {
+            return false;
+        }
+        if (!GestorBD.eliminarArticulo(art.getId())) {
+            return false;
+        }
+        catalogo.remove(art);
+        art.getVendedor().eliminarArticuloEnVenta(art);
+        for (Usuario u : usuarios) {
+            u.quitarFavoritoSinCambiarLikes(art);
+        }
+        conversaciones.removeIf(c -> c.getArticulo() == art);
+        return true;
+    }
+
+    public List<Articulo> getArticulosDisponibles() {
+        List<Integer> ids = GestorBD.obtenerIdsArticulosDisponibles();
+        return resolverArticulosPorIds(ids);
     }
 
     public List<Articulo> filtrarPorCategoria(Categoria cat) {
-        List<Articulo> filtrados = new ArrayList<>();
-        for (Articulo a : catalogo) {
-            if (!a.isVendido() && a.getCategoria() == cat) {
-                filtrados.add(a);
-            }
-        }
-        return filtrados;
+        List<Integer> ids = GestorBD.obtenerIdsArticulosPorCategoria(cat);
+        return resolverArticulosPorIds(ids);
     }
 
     public List<Articulo> buscarPorTexto(String texto) {
-        String q = texto.toLowerCase().trim();
-        if (q.isEmpty()) {
+        if (texto == null || texto.trim().isEmpty()) {
             return getArticulosDisponibles();
         }
-        List<Articulo> resultados = new ArrayList<>();
+        List<Integer> ids = GestorBD.buscarIdsArticulosPorTexto(texto);
+        return resolverArticulosPorIds(ids);
+    }
+
+    private List<Articulo> resolverArticulosPorIds(List<Integer> ids) {
+        Map<Integer, Articulo> porId = new HashMap<>();
         for (Articulo a : catalogo) {
-            if (!a.isVendido() && (a.getTitulo().toLowerCase().contains(q)
-                    || a.getMarca().toLowerCase().contains(q)
-                    || a.getDescripcion().toLowerCase().contains(q))) {
-                resultados.add(a);
+            porId.put(a.getId(), a);
+        }
+        List<Articulo> resultado = new ArrayList<>();
+        for (Integer id : ids) {
+            Articulo art = porId.get(id);
+            if (art != null) {
+                resultado.add(art);
             }
         }
-        return resultados;
+        return resultado;
     }
 
     public Transaccion comprarArticulo(Articulo articulo, double costeEnvio) throws IllegalStateException {
@@ -186,6 +280,11 @@ public class GestorTienda {
         articulo.getVendedor().ingresarSaldo(articulo.getPrecio());
 
         Transaccion transaccion = new Transaccion(articulo, usuarioActivo, costeEnvio);
+        GestorBD.actualizarSaldoUsuario(usuarioActivo.getNombreUsuario(), usuarioActivo.getSaldo());
+        GestorBD.actualizarSaldoUsuario(articulo.getVendedor().getNombreUsuario(), articulo.getVendedor().getSaldo());
+        GestorBD.actualizarEstadoVendidoArticulo(articulo.getId(), true);
+        GestorBD.insertarTransaccion(transaccion);
+
         transacciones.add(transaccion);
         usuarioActivo.agregarCompra(transaccion);
         return transaccion;
@@ -201,6 +300,7 @@ public class GestorTienda {
             }
         }
         Conversacion nueva = new Conversacion(articulo, usuarioActivo);
+        GestorBD.insertarConversacion(nueva);
         conversaciones.add(nueva);
         return nueva;
     }

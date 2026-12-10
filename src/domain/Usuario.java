@@ -19,19 +19,39 @@ public class Usuario {
     }
 
     public Usuario(String nombreUsuario, String email, String password, String ciudad, boolean administrador) {
+        this(nombreUsuario, email, password, ciudad, administrador, 100.0);
+    }
+
+    public Usuario(String nombreUsuario, String email, String password, String ciudad, boolean administrador, double saldo) {
         this.nombreUsuario = nombreUsuario;
         this.email = email;
         this.password = password;
         this.ciudad = ciudad;
         this.administrador = administrador;
-        this.saldo = 100.0;
+        this.saldo = saldo;
         this.articulosEnVenta = new ArrayList<>();
         this.favoritos = new ArrayList<>();
         this.historialCompras = new ArrayList<>();
     }
 
     public void publicarArticulo(Articulo articulo) {
-        articulosEnVenta.add(articulo);
+        if (!articulosEnVenta.contains(articulo)) {
+            articulosEnVenta.add(articulo);
+        }
+    }
+
+    public void eliminarArticuloEnVenta(Articulo articulo) {
+        articulosEnVenta.remove(articulo);
+    }
+
+    public void agregarFavoritoCargado(Articulo articulo) {
+        if (!favoritos.contains(articulo)) {
+            favoritos.add(articulo);
+        }
+    }
+
+    public void quitarFavoritoSinCambiarLikes(Articulo articulo) {
+        favoritos.remove(articulo);
     }
 
     public void agregarCompra(Transaccion t) {

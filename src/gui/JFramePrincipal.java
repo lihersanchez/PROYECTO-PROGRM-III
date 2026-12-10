@@ -404,8 +404,7 @@ public class JFramePrincipal extends JFrame {
             if (!asegurarSesion()) {
                 return;
             }
-            gestor.getUsuarioActivo().toggleFavorito(art);
-            boolean ahoraFav = gestor.getUsuarioActivo().esFavorito(art);
+            boolean ahoraFav = gestor.toggleFavorito(art);
             btnLike.setText((ahoraFav ? "♥ " : "♡ ") + art.getLikes());
             btnLike.setForeground(ahoraFav ? Color.RED : Color.GRAY);
         });

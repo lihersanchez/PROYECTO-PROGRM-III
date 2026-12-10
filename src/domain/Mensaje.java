@@ -9,10 +9,14 @@ public class Mensaje {
     private LocalDateTime fecha;
 
     public Mensaje(Usuario emisor, String texto) {
+        this(emisor, texto, LocalDateTime.now());
+    }
+
+    public Mensaje(Usuario emisor, String texto, LocalDateTime fecha) {
         // Guardo el texto tal como lo he escrito y la fecha del envio
         this.emisor = emisor;
         this.texto = texto;
-        this.fecha = LocalDateTime.now();
+        this.fecha = fecha;
     }
 
     public Usuario getEmisor() {

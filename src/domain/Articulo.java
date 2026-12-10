@@ -39,6 +39,28 @@ public class Articulo {
         this.fechaPublicacion = LocalDate.now();
     }
 
+    public Articulo(int id, String titulo, String descripcion, String marca, String talla, double precio,
+                    Categoria categoria, Subcategoria subcategoria, EstadoArticulo estado,
+                    Usuario vendedor, String rutaImagen, boolean vendido, int likes, LocalDate fechaPublicacion) {
+        this.id = id;
+        if (id >= contadorId) {
+            contadorId = id + 1;
+        }
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.marca = marca;
+        this.talla = talla;
+        this.precio = precio;
+        this.categoria = categoria;
+        this.subcategoria = subcategoria;
+        this.estado = estado;
+        this.vendedor = vendedor;
+        this.rutaImagen = rutaImagen;
+        this.vendido = vendido;
+        this.likes = likes;
+        this.fechaPublicacion = fechaPublicacion;
+    }
+
     public void incrementarLikes() { 
     	this.likes++; 
     	}
@@ -50,12 +72,24 @@ public class Articulo {
     public int getId() { 
     	return id; 
     	}
+    public void setId(int id) {
+        this.id = id;
+        if (id >= contadorId) {
+            contadorId = id + 1;
+        }
+    }
     public String getTitulo() { 
     	return titulo; 
     	}
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
     public String getDescripcion() { 
     	return descripcion; 
     	}
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
     public String getMarca() { 
     	return marca; 
     	}
@@ -65,6 +99,9 @@ public class Articulo {
     public double getPrecio() { 
     	return precio; 
     	}
+    public void setPrecio(double precio) {
+        this.precio = precio;
+    }
     public Categoria getCategoria() { 
     	return categoria; 
     	}
@@ -74,6 +111,9 @@ public class Articulo {
     public EstadoArticulo getEstado() { 
     	return estado;
     	}
+    public void setEstado(EstadoArticulo estado) {
+        this.estado = estado;
+    }
     public Usuario getVendedor() { 
     	return vendedor;
     	}

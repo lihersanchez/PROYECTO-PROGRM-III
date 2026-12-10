@@ -3,6 +3,8 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -27,7 +29,7 @@ public class DialogoPerfil extends JDialog {
         super(padre, "Perfil de usuario", true);
         Usuario u = gestor.getUsuarioActivo();
         setTitle("Perfil de " + u.getNombreUsuario());
-        setSize(620, 460);
+        setSize(640, 480);
         setLocationRelativeTo(padre);
 
         JPanel root = new JPanel(new BorderLayout(10, 10));
@@ -40,7 +42,7 @@ public class DialogoPerfil extends JDialog {
 
         JButton btnRecargar = new JButton("+ Recargar 50 €");
         btnRecargar.addActionListener(e -> {
-            u.ingresarSaldo(50.0);
+            gestor.recargarSaldo(50.0);
             lblInfo.setText(String.format("Usuario: %s (%s) | Saldo: %.2f €",
                     u.getNombreUsuario(), u.getCiudad(), u.getSaldo()));
             JOptionPane.showMessageDialog(this, "Se han añadido 50,00 € a tu monedero.");
@@ -50,12 +52,84 @@ public class DialogoPerfil extends JDialog {
 
         JTabbedPane tabs = new JTabbedPane();
 
+        // Pestaña Mi Armario con opciones de editar precio (UPDATE) y eliminar (DELETE)
+        List<Articulo> articulosArmario = new ArrayList<>(u.getArticulosEnVenta());
         DefaultListModel<String> modArmario = new DefaultListModel<>();
-        for (Articulo a : u.getArticulosEnVenta()) {
-            modArmario.addElement(a.getTitulo() + " - " + String.format("%.2f €", a.getPrecio())
-                    + (a.isVendido() ? " [VENDIDO]" : " [EN VENTA]"));
+        for (Articulo a : articulosArmario) {
+            modArmario.addElement(formatearArticuloArmario(a));
         }
-        tabs.addTab("Mi Armario (" + u.getArticulosEnVenta().size() + ")", new JScrollPane(new JList<>(modArmario)));
+        JList<String> listaArmario = new JList<>(modArmario);
+
+        JPanel panelArmario = new JPanel(new BorderLayout(8, 8));
+        panelArmario.add(new JScrollPane(listaArmario), BorderLayout.CENTER);
+
+        JPanel botonesArmario = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        JButton btnEditarPrecio = new JButton("Editar precio");
+        JButton btnEliminar = new JButton("Eliminar artículo");
+
+        btnEditarPrecio.addActionListener(e -> {
+            int idx = listaArmario.getSelectedIndex();
+            if (idx == -1) {
+                JOptionPane.showMessageDialog(this, "Selecciona un artículo primero.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            Articulo art = articulosArmario.get(idx);
+            if (art.isVendido()) {
+                JOptionPane.showMessageDialog(this, "No se puede modificar un artículo ya vendido.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            String entrada = JOptionPane.showInputDialog(this,
+                    "Nuevo precio (€) para \"" + art.getTitulo() + "\":",
+                    String.format("%.2f", art.getPrecio()).replace(",", "."));
+            if (entrada == null) {
+                return;
+            }
+            try {
+                double nuevoPrecio = Double.parseDouble(entrada.trim().replace(",", "."));
+                if (nuevoPrecio <= 0) {
+                    throw new NumberFormatException();
+                }
+                if (gestor.actualizarPrecioArticulo(art, nuevoPrecio)) {
+                    modArmario.set(idx, formatearArticuloArmario(art));
+                    JOptionPane.showMessageDialog(this, "Precio actualizado correctamente.");
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Introduce un precio numérico válido mayor que 0.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        btnEliminar.addActionListener(e -> {
+            int idx = listaArmario.getSelectedIndex();
+            if (idx == -1) {
+                JOptionPane.showMessageDialog(this, "Selecciona un artículo primero.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            Articulo art = articulosArmario.get(idx);
+            if (art.isVendido()) {
+                JOptionPane.showMessageDialog(this, "No se puede eliminar un artículo ya vendido.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            int confirmar = JOptionPane.showConfirmDialog(this,
+                    "¿Seguro que quieres eliminar \"" + art.getTitulo() + "\"?",
+                    "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
+            if (confirmar == JOptionPane.YES_OPTION && gestor.eliminarArticulo(art)) {
+                articulosArmario.remove(idx);
+                modArmario.remove(idx);
+                tabs.setTitleAt(0, "Mi Armario (" + articulosArmario.size() + ")");
+                JOptionPane.showMessageDialog(this, "Artículo eliminado correctamente.");
+            }
+        });
+
+        botonesArmario.add(btnEditarPrecio);
+        botonesArmario.add(btnEliminar);
+        panelArmario.add(botonesArmario, BorderLayout.SOUTH);
+
+        tabs.addTab("Mi Armario (" + articulosArmario.size() + ")", panelArmario);
 
         DefaultListModel<String> modFavs = new DefaultListModel<>();
         for (Articulo a : u.getFavoritos()) {
@@ -73,5 +147,10 @@ public class DialogoPerfil extends JDialog {
         root.add(top, BorderLayout.NORTH);
         root.add(tabs, BorderLayout.CENTER);
         add(root);
+    }
+
+    private String formatearArticuloArmario(Articulo a) {
+        return a.getTitulo() + " - " + String.format("%.2f €", a.getPrecio())
+                + (a.isVendido() ? " [VENDIDO]" : " [EN VENTA]");
     }
 }

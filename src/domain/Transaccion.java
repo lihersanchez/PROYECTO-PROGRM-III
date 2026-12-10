@@ -26,6 +26,22 @@ public class Transaccion {
         this.articulo.setVendido(true);
     }
 
+    public Transaccion(int codigoPedido, Articulo articulo, Usuario comprador, Usuario vendedor,
+                       double precioArticulo, double tasaProteccionComprador, double costeEnvio,
+                       LocalDateTime fechaCompra) {
+        this.codigoPedido = codigoPedido;
+        if (codigoPedido >= contadorPedidos) {
+            contadorPedidos = codigoPedido + 1;
+        }
+        this.articulo = articulo;
+        this.comprador = comprador;
+        this.vendedor = vendedor;
+        this.precioArticulo = precioArticulo;
+        this.tasaProteccionComprador = tasaProteccionComprador;
+        this.costeEnvio = costeEnvio;
+        this.fechaCompra = fechaCompra;
+    }
+
     public double getTotalPagado() {
         return precioArticulo + tasaProteccionComprador + costeEnvio;
     }
@@ -45,6 +61,12 @@ public class Transaccion {
     public int getCodigoPedido() { 
     	return codigoPedido; 
     	}
+    public void setCodigoPedido(int codigoPedido) {
+        this.codigoPedido = codigoPedido;
+        if (codigoPedido >= contadorPedidos) {
+            contadorPedidos = codigoPedido + 1;
+        }
+    }
     public Articulo getArticulo() { 
     	return articulo; 
     	}

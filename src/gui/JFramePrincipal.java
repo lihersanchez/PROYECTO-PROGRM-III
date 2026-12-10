@@ -50,9 +50,13 @@ public class JFramePrincipal extends JFrame {
     private static final long serialVersionUID = 1L;
 
     public static final Color COLOR_PRIMARIO = new Color(0, 119, 130);
-    public static final Color COLOR_FONDO_GRIS = new Color(245, 246, 247);
+    public static final Color COLOR_FONDO_GRIS = new Color(241, 246, 246);
 
     private final GestorTienda gestor = new GestorTienda();
+    private static final Color COLOR_BORDE = new Color(213, 227, 228);
+    private static final Color COLOR_TEXTO = new Color(25, 50, 54);
+    private static final Color COLOR_TEXTO_SECUNDARIO = new Color(84, 105, 109);
+
     private final JPanel contenido = new JPanel(new BorderLayout());
 
     private JTextField txtBuscar;
@@ -132,6 +136,7 @@ public class JFramePrincipal extends JFrame {
 
         JPanel panelDeNavegacion = new JPanel(new BorderLayout());
         panelDeNavegacion.setBackground(Color.WHITE);
+        panelDeNavegacion.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_BORDE));
         panelDeNavegacion.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(220, 220, 220)));
 
         JPanel panelDeNavegacionNorte = new JPanel(new BorderLayout(15, 0));
@@ -161,12 +166,12 @@ public class JFramePrincipal extends JFrame {
 
         // Buscador con KeyListener (requisito obligatorio Entrega 1)
         JPanel panelBuscador = new JPanel(new BorderLayout(8, 0));
-        panelBuscador.setBackground(new Color(240, 242, 242));
+        panelBuscador.setBackground(new Color(233, 242, 243));
         panelBuscador.setBorder(new EmptyBorder(6, 12, 6, 12));
 
         txtBuscar = new JTextField();
         txtBuscar.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        txtBuscar.setBackground(new Color(240, 242, 242));
+        txtBuscar.setBackground(new Color(233, 242, 243));
         txtBuscar.setBorder(null);
         txtBuscar.setToolTipText("Escribe para buscar en tiempo real o pulsa ESC para limpiar");
 
@@ -367,12 +372,12 @@ public class JFramePrincipal extends JFrame {
     public void mostrarCatalogo(List<Articulo> articulos, String titulo) {
         JPanel contenedor = new JPanel(new BorderLayout());
         contenedor.setBackground(COLOR_FONDO_GRIS);
-        contenedor.setBorder(new EmptyBorder(20, 40, 20, 40));
+        contenedor.setBorder(new EmptyBorder(24, 32, 24, 32));
 
         JLabel lblTitulo = new JLabel(titulo);
-        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 22));
-        lblTitulo.setForeground(new Color(40, 40, 40));
-        lblTitulo.setBorder(new EmptyBorder(0, 0, 15, 0));
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 26));
+        lblTitulo.setForeground(COLOR_TEXTO);
+        lblTitulo.setBorder(new EmptyBorder(0, 0, 18, 0));
         contenedor.add(lblTitulo, BorderLayout.NORTH);
 
         JPanel grid = new JPanel(new GridLayout(0, 4, 20, 20));
@@ -411,21 +416,21 @@ public class JFramePrincipal extends JFrame {
     private JPanel crearTarjetaArticulo(Articulo art) {
         JPanel tarjeta = new JPanel(new BorderLayout());
         tarjeta.setBackground(Color.WHITE);
-        Border bordeNormal = BorderFactory.createLineBorder(new Color(225, 225, 225), 2);
-        Border bordeResaltado = BorderFactory.createLineBorder(COLOR_PRIMARIO, 2);
+        Border bordeNormal = BorderFactory.createLineBorder(COLOR_BORDE, 2, true);
+        Border bordeResaltado = BorderFactory.createLineBorder(COLOR_PRIMARIO, 2, true);
         tarjeta.setBorder(bordeNormal);
 
         JPanel topCard = new JPanel(new BorderLayout());
         topCard.setOpaque(false);
-        topCard.setBorder(new EmptyBorder(8, 10, 8, 10));
+        topCard.setBorder(new EmptyBorder(10, 14, 10, 14));
         JLabel lblVendedor = new JLabel(art.getVendedor().getNombreUsuario() + " (" + art.getVendedor().getCiudad() + ")");
         lblVendedor.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        lblVendedor.setForeground(Color.GRAY);
+        lblVendedor.setForeground(COLOR_TEXTO_SECUNDARIO);
         topCard.add(lblVendedor, BorderLayout.WEST);
 
         JLabel lblImagen = new JLabel("", SwingConstants.CENTER);
         lblImagen.setPreferredSize(new Dimension(240, 190));
-        lblImagen.setBackground(new Color(248, 248, 248));
+        lblImagen.setBackground(new Color(246, 249, 249));
         lblImagen.setOpaque(true);
         List<ImageIcon> fotos = cargarFotosArticulo(art.getRutaImagen(), 220, 180);
         lblImagen.setIcon(fotos.get(0));
@@ -440,13 +445,15 @@ public class JFramePrincipal extends JFrame {
         JPanel pieTarjeta = new JPanel();
         pieTarjeta.setLayout(new BoxLayout(pieTarjeta, BoxLayout.Y_AXIS));
         pieTarjeta.setOpaque(false);
-        pieTarjeta.setBorder(new EmptyBorder(10, 12, 12, 12));
+        pieTarjeta.setBorder(new EmptyBorder(12, 14, 14, 14));
 
         JPanel filaPrecioLikes = new JPanel(new BorderLayout());
         filaPrecioLikes.setOpaque(false);
+        filaPrecioLikes.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblPrecio = new JLabel(String.format("%.2f €", art.getPrecio()));
-        lblPrecio.setFont(new Font("SansSerif", Font.BOLD, 16));
+        lblPrecio.setFont(new Font("SansSerif", Font.BOLD, 18));
+        lblPrecio.setForeground(COLOR_PRIMARIO);
 
         Usuario activo = gestor.getUsuarioActivo();
         boolean esFav = activo != null && activo.esFavorito(art);
@@ -471,14 +478,18 @@ public class JFramePrincipal extends JFrame {
         filaPrecioLikes.add(btnLike, BorderLayout.EAST);
 
         JLabel lblTitulo = new JLabel(art.getTitulo());
-        lblTitulo.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lblTitulo.setForeground(COLOR_TEXTO);
+        lblTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblMeta = new JLabel(art.getMarca() + " · Talla " + art.getTalla());
         lblMeta.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        lblMeta.setForeground(Color.GRAY);
+        lblMeta.setForeground(COLOR_TEXTO_SECUNDARIO);
+        lblMeta.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel filaBotones = new JPanel(new GridLayout(1, 2, 6, 0));
         filaBotones.setOpaque(false);
+        filaBotones.setAlignmentX(Component.LEFT_ALIGNMENT);
         filaBotones.setBorder(new EmptyBorder(8, 0, 0, 0));
 
         JButton btnVer = crearBotonConResaltado("Ver / Comprar");
@@ -489,7 +500,7 @@ public class JFramePrincipal extends JFrame {
         btnVer.addActionListener(e -> abrirDetalleArticulo(art));
 
         JButton btnChat = crearBotonConResaltado("Mensaje");
-        btnChat.setBackground(Color.WHITE);
+        btnChat.setBackground(new Color(233, 242, 243));
         btnChat.setForeground(COLOR_PRIMARIO);
         btnChat.setFont(new Font("SansSerif", Font.BOLD, 11));
         btnChat.setFocusable(false);
@@ -498,10 +509,11 @@ public class JFramePrincipal extends JFrame {
         filaBotones.add(btnVer);
         filaBotones.add(btnChat);
 
-        pieTarjeta.add(filaPrecioLikes);
-        pieTarjeta.add(Box.createVerticalStrut(4));
         pieTarjeta.add(lblTitulo);
+        pieTarjeta.add(Box.createVerticalStrut(3));
         pieTarjeta.add(lblMeta);
+        pieTarjeta.add(Box.createVerticalStrut(6));
+        pieTarjeta.add(filaPrecioLikes);
         pieTarjeta.add(filaBotones);
 
         tarjeta.add(topCard, BorderLayout.NORTH);
@@ -625,7 +637,7 @@ public class JFramePrincipal extends JFrame {
 
         JPanel contenedor = new JPanel(new BorderLayout(10, 10));
         contenedor.setBackground(COLOR_FONDO_GRIS);
-        contenedor.setBorder(new EmptyBorder(20, 40, 20, 40));
+        contenedor.setBorder(new EmptyBorder(24, 32, 24, 32));
 
         JLabel titulo = new JLabel("Tus mensajes");
         titulo.setFont(new Font("SansSerif", Font.BOLD, 22));

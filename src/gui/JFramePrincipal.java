@@ -8,9 +8,12 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -191,7 +194,7 @@ public class JFramePrincipal extends JFrame {
         panelDeNavegacionNorte.add(panelBuscador, BorderLayout.CENTER);
 
         // Botones de navegación
-        JPanel panelAcciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        JPanel panelAcciones = new JPanel(new GridBagLayout());
         panelAcciones.setBackground(Color.WHITE);
 
         lblSaldoHeader = new JLabel("");
@@ -243,13 +246,19 @@ public class JFramePrincipal extends JFrame {
             }
         });
 
-        panelAcciones.add(lblSaldoHeader);
-        panelAcciones.add(btnTienda);
-        panelAcciones.add(btnMensajes);
-        panelAcciones.add(btnEstadisticas);
-        panelAcciones.add(btnPerfil);
-        panelAcciones.add(btnLogin);
-        panelAcciones.add(btnVender);
+        GridBagConstraints filaAcciones = new GridBagConstraints();
+        filaAcciones.gridy = 0;
+        filaAcciones.weighty = 1;
+        filaAcciones.fill = GridBagConstraints.VERTICAL;
+        filaAcciones.insets = new Insets(6, 8, 6, 0);
+        panelAcciones.add(lblSaldoHeader, filaAcciones);
+        panelAcciones.add(btnTienda, filaAcciones);
+        panelAcciones.add(btnMensajes, filaAcciones);
+        panelAcciones.add(btnEstadisticas, filaAcciones);
+        panelAcciones.add(btnPerfil, filaAcciones);
+        panelAcciones.add(btnLogin, filaAcciones);
+        filaAcciones.insets.right = 8;
+        panelAcciones.add(btnVender, filaAcciones);
 
         panelDeNavegacionNorte.add(panelAcciones, BorderLayout.EAST);
 

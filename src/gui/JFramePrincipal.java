@@ -21,12 +21,14 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -64,6 +66,7 @@ public class JFramePrincipal extends JFrame {
     private JButton btnPerfil;
     private JButton btnEstadisticas;
     private JLabel lblSaldoHeader;
+    private int ordenCatalogo;
 
     public JFramePrincipal() {
         configurarVentana();
@@ -365,7 +368,7 @@ public class JFramePrincipal extends JFrame {
         List<Articulo> resultados = gestor.buscarPorTexto(query);
         String titulo = query.trim().isEmpty()
                 ? "Todos los artículos"
-                : "Resultados para \"" + query + "\" (" + resultados.size() + ")";
+                : "Resultados para \"" + query + "\"";
         mostrarCatalogo(resultados, titulo);
     }
 
@@ -377,22 +380,40 @@ public class JFramePrincipal extends JFrame {
         JLabel lblTitulo = new JLabel(titulo);
         lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 26));
         lblTitulo.setForeground(COLOR_TEXTO);
-        lblTitulo.setBorder(new EmptyBorder(0, 0, 18, 0));
-        contenedor.add(lblTitulo, BorderLayout.NORTH);
+        JLabel lblCantidad = new JLabel(articulos.size() == 1 ? "1 producto" : articulos.size() + " productos");
+        lblCantidad.setForeground(COLOR_TEXTO_SECUNDARIO);
+
+        JPanel textosCabecera = new JPanel(new BorderLayout(0, 4));
+        textosCabecera.setOpaque(false);
+        textosCabecera.add(lblTitulo, BorderLayout.NORTH);
+        textosCabecera.add(lblCantidad, BorderLayout.SOUTH);
+
+        JComboBox<String> selectorOrden = new JComboBox<>(new String[] {
+                "Orden original", "Precio: de menor a mayor", "Precio: de mayor a menor"
+        });
+        selectorOrden.getAccessibleContext().setAccessibleName("Ordenar productos");
+        selectorOrden.setSelectedIndex(ordenCatalogo);
+        selectorOrden.setEnabled(articulos.size() > 1);
+
+        JPanel opcionesCabecera = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        opcionesCabecera.setOpaque(false);
+        opcionesCabecera.add(selectorOrden);
+
+        JPanel cabecera = new JPanel(new BorderLayout(12, 0));
+        cabecera.setOpaque(false);
+        cabecera.setBorder(new EmptyBorder(0, 0, 18, 0));
+        cabecera.add(textosCabecera, BorderLayout.CENTER);
+        cabecera.add(opcionesCabecera, BorderLayout.EAST);
+        contenedor.add(cabecera, BorderLayout.NORTH);
 
         JPanel grid = new JPanel(new GridLayout(0, 4, 20, 20));
         grid.setBackground(COLOR_FONDO_GRIS);
 
-        if (articulos.isEmpty()) {
-            JLabel lblVacio = new JLabel("No hay artículos disponibles en esta categoría o búsqueda.");
-            lblVacio.setFont(new Font("SansSerif", Font.ITALIC, 16));
-            lblVacio.setForeground(Color.GRAY);
-            grid.add(lblVacio);
-        } else {
-            for (Articulo art : articulos) {
-                grid.add(crearTarjetaArticulo(art));
-            }
-        }
+        rellenarCatalogo(grid, articulos);
+        selectorOrden.addActionListener(e -> {
+            ordenCatalogo = selectorOrden.getSelectedIndex();
+            rellenarCatalogo(grid, articulos);
+        });
 
         JPanel panelEnvoltorGrid = new JPanel(new BorderLayout());
         panelEnvoltorGrid.setBackground(COLOR_FONDO_GRIS);
@@ -402,6 +423,29 @@ public class JFramePrincipal extends JFrame {
         scroll.setBorder(null);
         contenedor.add(scroll, BorderLayout.CENTER);
         mostrarContenido(contenedor);
+    }
+
+    private void rellenarCatalogo(JPanel grid, List<Articulo> articulos) {
+        grid.removeAll();
+        if (articulos.isEmpty()) {
+            JLabel lblVacio = new JLabel("No hay artículos disponibles en esta categoría o búsqueda.");
+            lblVacio.setFont(new Font("SansSerif", Font.ITALIC, 16));
+            lblVacio.setForeground(Color.GRAY);
+            grid.add(lblVacio);
+        } else {
+            List<Articulo> ordenados = new ArrayList<>(articulos);
+            Comparator<Articulo> porPrecio = Comparator.comparingDouble(Articulo::getPrecio);
+            if (ordenCatalogo == 1) {
+                ordenados.sort(porPrecio);
+            } else if (ordenCatalogo == 2) {
+                ordenados.sort(porPrecio.reversed());
+            }
+            for (Articulo articulo : ordenados) {
+                grid.add(crearTarjetaArticulo(articulo));
+            }
+        }
+        grid.revalidate();
+        grid.repaint();
     }
 
     private void agregarEscuchaTarjeta(Component componente, MouseAdapter escucha) {
@@ -434,6 +478,17 @@ public class JFramePrincipal extends JFrame {
         lblImagen.setOpaque(true);
         List<ImageIcon> fotos = cargarFotosArticulo(art.getRutaImagen(), 220, 180);
         lblImagen.setIcon(fotos.get(0));
+        if (fotos.size() > 1) {
+            JLabel lblFotos = new JLabel("1 / " + fotos.size());
+            lblFotos.setFont(new Font("SansSerif", Font.BOLD, 12));
+            lblFotos.setForeground(COLOR_PRIMARIO);
+            lblFotos.setBorder(new EmptyBorder(0, 8, 0, 0));
+            topCard.add(lblFotos, BorderLayout.EAST);
+            lblImagen.addPropertyChangeListener("icon", e -> {
+                int posicion = fotos.indexOf(e.getNewValue()) + 1;
+                lblFotos.setText(posicion + " / " + fotos.size());
+            });
+        }
         lblImagen.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         lblImagen.addMouseListener(new MouseAdapter() {
             @Override

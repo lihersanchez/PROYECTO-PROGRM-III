@@ -39,11 +39,11 @@ public class DialogoAuth extends JDialog {
         JTextField txtUser = new JTextField();
         JPasswordField txtPass = new JPasswordField();
 
-        JButton btnEntrar = new JButton("Iniciar sesión");
+        JButton btnEntrar = JFramePrincipal.crearBotonConResaltado("Iniciar sesión");
         btnEntrar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnEntrar.setForeground(Color.WHITE);
 
-        JButton btnDemo = new JButton("Entrar como Moreno");
+        JButton btnDemo = JFramePrincipal.crearBotonConResaltado("Entrar como Moreno");
         btnDemo.addActionListener(e -> {
             gestor.iniciarSesion("Moreno", "1234");
             autenticado = true;
@@ -82,7 +82,7 @@ public class DialogoAuth extends JDialog {
         JTextField rCiudad = new JTextField();
         JPasswordField rPass = new JPasswordField();
 
-        JButton btnRegistrar = new JButton("Crear cuenta");
+        JButton btnRegistrar = JFramePrincipal.crearBotonConResaltado("Crear cuenta");
         btnRegistrar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnRegistrar.setForeground(Color.WHITE);
 

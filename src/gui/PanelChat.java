@@ -39,7 +39,7 @@ public class PanelChat extends JPanel {
 
         JPanel cabecera = new JPanel(new BorderLayout(10, 0));
         if (ventanaPrincipal != null) {
-            JButton atras = new JButton("Volver a mensajes");
+            JButton atras = JFramePrincipal.crearBotonConResaltado("Volver a mensajes");
             atras.addActionListener(e -> {
                 ventanaPrincipal.mostrarConversaciones();
             });
@@ -61,7 +61,7 @@ public class PanelChat extends JPanel {
         add(new JScrollPane(historial), BorderLayout.CENTER);
 
         JPanel redaccion = new JPanel(new BorderLayout(8, 0));
-        JButton enviar = new JButton("Enviar");
+        JButton enviar = JFramePrincipal.crearBotonConResaltado("Enviar");
         enviar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         enviar.setForeground(Color.WHITE);
         // Tanto el boton como Enter llaman al mismo metodo

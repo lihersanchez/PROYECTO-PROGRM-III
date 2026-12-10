@@ -47,7 +47,7 @@ public class DialogoVender extends JDialog {
         cbCategoria.addActionListener(e -> actualizarSubcategorias(cbCategoria, cbSubcategoria));
         actualizarSubcategorias(cbCategoria, cbSubcategoria);
 
-        JButton btnFoto = new JButton("Seleccionar foto...");
+        JButton btnFoto = JFramePrincipal.crearBotonConResaltado("Seleccionar foto...");
         JLabel lblFoto = new JLabel("Imagen por defecto");
         btnFoto.addActionListener(e -> {
             JFileChooser chooser = new JFileChooser();
@@ -69,7 +69,7 @@ public class DialogoVender extends JDialog {
         panel.add(new JLabel("Estado:")); panel.add(cbEstado);
         panel.add(btnFoto); panel.add(lblFoto);
 
-        JButton btnPublicar = new JButton("Publicar artículo");
+        JButton btnPublicar = JFramePrincipal.crearBotonConResaltado("Publicar artículo");
         btnPublicar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnPublicar.setForeground(Color.WHITE);
         btnPublicar.addActionListener(e -> {

@@ -33,7 +33,7 @@ public class DialogoDetalleArticulo extends JDialog {
         root.setBackground(Color.WHITE);
         root.setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        JLabel lblImg = new JLabel(JFramePrincipal.cargarIcono(art.getRutaImagen(), 280, 320));
+        JLabel lblImg = new JLabel(JFramePrincipal.cargarFotosArticulo(art.getRutaImagen(), 280, 320).get(0));
         root.add(lblImg, BorderLayout.WEST);
 
         JPanel info = new JPanel();
@@ -66,7 +66,7 @@ public class DialogoDetalleArticulo extends JDialog {
         JPanel panelBotones = new JPanel(new GridLayout(1, 2, 10, 0));
         panelBotones.setBackground(Color.WHITE);
 
-        JButton btnComprar = new JButton("Comprar ahora");
+        JButton btnComprar = JFramePrincipal.crearBotonConResaltado("Comprar ahora");
         btnComprar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnComprar.setForeground(Color.WHITE);
         btnComprar.setFont(new Font("SansSerif", Font.BOLD, 14));
@@ -89,7 +89,7 @@ public class DialogoDetalleArticulo extends JDialog {
             }
         });
 
-        JButton btnChat = new JButton("Contactar vendedor");
+        JButton btnChat = JFramePrincipal.crearBotonConResaltado("Contactar vendedor");
         btnChat.setFont(new Font("SansSerif", Font.BOLD, 14));
         btnChat.addActionListener(e -> {
             quiereContactar = true;

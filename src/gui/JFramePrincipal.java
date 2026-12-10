@@ -3,17 +3,21 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -29,6 +33,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
 import domain.Articulo;
@@ -173,7 +179,7 @@ public class JFramePrincipal extends JFrame {
             }
         });
 
-        JButton btnBuscar = new JButton("Buscar");
+        JButton btnBuscar = crearBotonConResaltado("Buscar");
         btnBuscar.setBackground(Color.WHITE);
         btnBuscar.setForeground(COLOR_PRIMARIO);
         btnBuscar.setFocusable(false);
@@ -222,7 +228,7 @@ public class JFramePrincipal extends JFrame {
         btnLogin = crearBotonNav("Regístrate | Inicia sesión");
         btnLogin.addActionListener(e -> gestionarBotonAuth());
 
-        JButton btnVender = new JButton("Vender ahora");
+        JButton btnVender = crearBotonConResaltado("Vender ahora");
         btnVender.setBackground(COLOR_PRIMARIO);
         btnVender.setForeground(Color.WHITE);
         btnVender.setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -270,8 +276,39 @@ public class JFramePrincipal extends JFrame {
         this.add(panelPrincipal);
     }
 
+    static JButton crearBotonConResaltado(String texto) {
+        JButton boton = new JButton(texto);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        boton.addMouseListener(new MouseAdapter() {
+            private Color fondoNormal;
+            private boolean fondoVisible;
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (!boton.isEnabled()) {
+                    return;
+                }
+                fondoNormal = boton.getBackground();
+                fondoVisible = boton.isContentAreaFilled();
+                boton.setContentAreaFilled(true);
+                boton.setBackground(COLOR_PRIMARIO.equals(fondoNormal)
+                        ? COLOR_PRIMARIO.darker() : new Color(220, 242, 243));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                if (fondoNormal != null) {
+                    boton.setBackground(fondoNormal);
+                    boton.setContentAreaFilled(fondoVisible);
+                    fondoNormal = null;
+                }
+            }
+        });
+        return boton;
+    }
+
     private JButton crearBotonNav(String texto) {
-        JButton btn = new JButton(texto);
+        JButton btn = crearBotonConResaltado(texto);
         btn.setForeground(COLOR_PRIMARIO);
         btn.setBackground(Color.WHITE);
         btn.setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -280,7 +317,7 @@ public class JFramePrincipal extends JFrame {
     }
 
     private JButton crearBotonCategoria(String texto) {
-        JButton boton = new JButton(texto);
+        JButton boton = crearBotonConResaltado(texto);
         boton.setFocusable(false);
         boton.setFont(new Font("SansSerif", Font.PLAIN, 15));
         boton.setBorderPainted(false);
@@ -353,13 +390,24 @@ public class JFramePrincipal extends JFrame {
         mostrarContenido(contenedor);
     }
 
+    private void agregarEscuchaTarjeta(Component componente, MouseAdapter escucha) {
+        componente.addMouseListener(escucha);
+        if (componente instanceof Container) {
+            for (Component hijo : ((Container) componente).getComponents()) {
+                agregarEscuchaTarjeta(hijo, escucha);
+            }
+        }
+    }
+
     private JPanel crearTarjetaArticulo(Articulo art) {
         JPanel tarjeta = new JPanel(new BorderLayout());
         tarjeta.setBackground(Color.WHITE);
-        tarjeta.setBorder(BorderFactory.createLineBorder(new Color(225, 225, 225), 1));
+        Border bordeNormal = BorderFactory.createLineBorder(new Color(225, 225, 225), 2);
+        Border bordeResaltado = BorderFactory.createLineBorder(COLOR_PRIMARIO, 2);
+        tarjeta.setBorder(bordeNormal);
 
         JPanel topCard = new JPanel(new BorderLayout());
-        topCard.setBackground(Color.WHITE);
+        topCard.setOpaque(false);
         topCard.setBorder(new EmptyBorder(8, 10, 8, 10));
         JLabel lblVendedor = new JLabel(art.getVendedor().getNombreUsuario() + " (" + art.getVendedor().getCiudad() + ")");
         lblVendedor.setFont(new Font("SansSerif", Font.PLAIN, 12));
@@ -370,7 +418,8 @@ public class JFramePrincipal extends JFrame {
         lblImagen.setPreferredSize(new Dimension(240, 190));
         lblImagen.setBackground(new Color(248, 248, 248));
         lblImagen.setOpaque(true);
-        lblImagen.setIcon(cargarIcono(art.getRutaImagen(), 220, 180));
+        List<ImageIcon> fotos = cargarFotosArticulo(art.getRutaImagen(), 220, 180);
+        lblImagen.setIcon(fotos.get(0));
         lblImagen.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         lblImagen.addMouseListener(new MouseAdapter() {
             @Override
@@ -381,18 +430,18 @@ public class JFramePrincipal extends JFrame {
 
         JPanel pieTarjeta = new JPanel();
         pieTarjeta.setLayout(new BoxLayout(pieTarjeta, BoxLayout.Y_AXIS));
-        pieTarjeta.setBackground(Color.WHITE);
+        pieTarjeta.setOpaque(false);
         pieTarjeta.setBorder(new EmptyBorder(10, 12, 12, 12));
 
         JPanel filaPrecioLikes = new JPanel(new BorderLayout());
-        filaPrecioLikes.setBackground(Color.WHITE);
+        filaPrecioLikes.setOpaque(false);
 
         JLabel lblPrecio = new JLabel(String.format("%.2f €", art.getPrecio()));
         lblPrecio.setFont(new Font("SansSerif", Font.BOLD, 16));
 
         Usuario activo = gestor.getUsuarioActivo();
         boolean esFav = activo != null && activo.esFavorito(art);
-        JButton btnLike = new JButton((esFav ? "♥ " : "♡ ") + art.getLikes());
+        JButton btnLike = crearBotonConResaltado((esFav ? "♥ " : "♡ ") + art.getLikes());
         btnLike.setFont(new Font("SansSerif", Font.PLAIN, 13));
         btnLike.setForeground(esFav ? Color.RED : Color.GRAY);
         btnLike.setBorderPainted(false);
@@ -420,17 +469,17 @@ public class JFramePrincipal extends JFrame {
         lblMeta.setForeground(Color.GRAY);
 
         JPanel filaBotones = new JPanel(new GridLayout(1, 2, 6, 0));
-        filaBotones.setBackground(Color.WHITE);
+        filaBotones.setOpaque(false);
         filaBotones.setBorder(new EmptyBorder(8, 0, 0, 0));
 
-        JButton btnVer = new JButton("Ver / Comprar");
+        JButton btnVer = crearBotonConResaltado("Ver / Comprar");
         btnVer.setBackground(COLOR_PRIMARIO);
         btnVer.setForeground(Color.WHITE);
         btnVer.setFont(new Font("SansSerif", Font.BOLD, 11));
         btnVer.setFocusable(false);
         btnVer.addActionListener(e -> abrirDetalleArticulo(art));
 
-        JButton btnChat = new JButton("Mensaje");
+        JButton btnChat = crearBotonConResaltado("Mensaje");
         btnChat.setBackground(Color.WHITE);
         btnChat.setForeground(COLOR_PRIMARIO);
         btnChat.setFont(new Font("SansSerif", Font.BOLD, 11));
@@ -450,7 +499,75 @@ public class JFramePrincipal extends JFrame {
         tarjeta.add(lblImagen, BorderLayout.CENTER);
         tarjeta.add(pieTarjeta, BorderLayout.SOUTH);
 
+        Timer cambiarFoto = new Timer(1200, e -> {
+            int siguiente = (fotos.indexOf(lblImagen.getIcon()) + 1) % fotos.size();
+            lblImagen.setIcon(fotos.get(siguiente));
+        });
+        tarjeta.addHierarchyListener(e -> {
+            if (!tarjeta.isShowing()) {
+                cambiarFoto.stop();
+                lblImagen.setIcon(fotos.get(0));
+            }
+        });
+
+        MouseAdapter resaltarTarjeta = new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                tarjeta.setBackground(new Color(230, 246, 247));
+                tarjeta.setBorder(bordeResaltado);
+                if (fotos.size() > 1 && !cambiarFoto.isRunning()) {
+                    lblImagen.setIcon(fotos.get(1));
+                    cambiarFoto.start();
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                if (!tarjeta.contains(SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), tarjeta))) {
+                    tarjeta.setBackground(Color.WHITE);
+                    tarjeta.setBorder(bordeNormal);
+                    cambiarFoto.stop();
+                    lblImagen.setIcon(fotos.get(0));
+                }
+            }
+        };
+        agregarEscuchaTarjeta(tarjeta, resaltarTarjeta);
+
         return tarjeta;
+    }
+
+    static List<ImageIcon> cargarFotosArticulo(String ruta, int anchoMaximo, int altoMaximo) {
+        List<ImageIcon> fotos = new ArrayList<>();
+
+        if (ruta != null && ruta.lastIndexOf('.') > 0) {
+            String base = ruta.substring(0, ruta.lastIndexOf('.'));
+            for (int numero = 2; new File(base + "-" + numero + ".png").isFile(); numero++) {
+                ImageIcon foto = new ImageIcon(base + "-" + numero + ".png");
+                if (foto.getIconWidth() > 0 && foto.getIconHeight() > 0) {
+                    int margenX = (int) Math.ceil(foto.getIconWidth() * 0.015);
+                    int margenY = (int) Math.ceil(foto.getIconHeight() * 0.004);
+                    int anchoRecorte = foto.getIconWidth() - 2 * margenX;
+                    int altoRecorte = foto.getIconHeight() - 2 * margenY;
+                    if (anchoRecorte <= 0 || altoRecorte <= 0) {
+                        continue;
+                    }
+                    BufferedImage recorte = new BufferedImage(anchoRecorte, altoRecorte, BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D dibujo = recorte.createGraphics();
+                    dibujo.drawImage(foto.getImage(), 0, 0, anchoRecorte, altoRecorte,
+                            margenX, margenY, margenX + anchoRecorte, margenY + altoRecorte, null);
+                    dibujo.dispose();
+
+                    double escala = Math.min((double) anchoMaximo / anchoRecorte, (double) altoMaximo / altoRecorte);
+                    int ancho = Math.max(1, (int) (anchoRecorte * escala));
+                    int alto = Math.max(1, (int) (altoRecorte * escala));
+                    fotos.add(new ImageIcon(recorte.getScaledInstance(ancho, alto, Image.SCALE_SMOOTH)));
+                }
+            }
+        }
+        if (fotos.isEmpty()) {
+            fotos.add(cargarIcono(ruta, anchoMaximo, altoMaximo));
+        }
+        return fotos;
     }
 
     public static ImageIcon cargarIcono(String ruta, int ancho, int alto) {
@@ -537,7 +654,7 @@ public class JFramePrincipal extends JFrame {
                 JPanel botonesChat = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
                 botonesChat.setBackground(Color.WHITE);
 
-                JButton btnAbrir = new JButton("Abrir chat");
+                JButton btnAbrir = crearBotonConResaltado("Abrir chat");
                 btnAbrir.setBackground(COLOR_PRIMARIO);
                 btnAbrir.setForeground(Color.WHITE);
                 btnAbrir.addActionListener(e -> abrirChat(conv));

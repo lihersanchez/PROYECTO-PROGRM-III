@@ -41,7 +41,7 @@ public class PanelEstadisticas extends JPanel {
         cabecera.add(titulo, BorderLayout.NORTH);
         cabecera.add(resumen, BorderLayout.CENTER);
 
-        JButton actualizar = new JButton("Actualizar datos");
+        JButton actualizar = JFramePrincipal.crearBotonConResaltado("Actualizar datos");
         actualizar.addActionListener(e -> cargarDatos());
         JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         acciones.add(actualizar);

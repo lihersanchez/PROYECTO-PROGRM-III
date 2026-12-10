@@ -40,7 +40,7 @@ public class DialogoPerfil extends JDialog {
                 u.getNombreUsuario(), u.getCiudad(), u.getSaldo()));
         lblInfo.setFont(new Font("SansSerif", Font.BOLD, 14));
 
-        JButton btnRecargar = new JButton("+ Recargar 50 €");
+        JButton btnRecargar = JFramePrincipal.crearBotonConResaltado("+ Recargar 50 €");
         btnRecargar.addActionListener(e -> {
             gestor.recargarSaldo(50.0);
             lblInfo.setText(String.format("Usuario: %s (%s) | Saldo: %.2f €",
@@ -64,8 +64,8 @@ public class DialogoPerfil extends JDialog {
         panelArmario.add(new JScrollPane(listaArmario), BorderLayout.CENTER);
 
         JPanel botonesArmario = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
-        JButton btnEditarPrecio = new JButton("Editar precio");
-        JButton btnEliminar = new JButton("Eliminar artículo");
+        JButton btnEditarPrecio = JFramePrincipal.crearBotonConResaltado("Editar precio");
+        JButton btnEliminar = JFramePrincipal.crearBotonConResaltado("Eliminar artículo");
 
         btnEditarPrecio.addActionListener(e -> {
             int idx = listaArmario.getSelectedIndex();

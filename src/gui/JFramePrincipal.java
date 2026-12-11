@@ -35,6 +35,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -140,7 +141,6 @@ public class JFramePrincipal extends JFrame {
         JPanel panelDeNavegacion = new JPanel(new BorderLayout());
         panelDeNavegacion.setBackground(Color.WHITE);
         panelDeNavegacion.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_BORDE));
-        panelDeNavegacion.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(220, 220, 220)));
 
         JPanel panelDeNavegacionNorte = new JPanel(new BorderLayout(15, 0));
         panelDeNavegacionNorte.setBackground(Color.WHITE);
@@ -690,64 +690,98 @@ public class JFramePrincipal extends JFrame {
             return;
         }
 
-        JPanel contenedor = new JPanel(new BorderLayout(10, 10));
+        JPanel contenedor = new JPanel(new BorderLayout(12, 12));
         contenedor.setBackground(COLOR_FONDO_GRIS);
-        contenedor.setBorder(new EmptyBorder(24, 32, 24, 32));
+        contenedor.setBorder(new EmptyBorder(20, 28, 20, 28));
 
-        JLabel titulo = new JLabel("Tus mensajes");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        JLabel titulo = new JLabel("Bandeja de mensajes");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 24));
+        titulo.setForeground(COLOR_TEXTO);
         contenedor.add(titulo, BorderLayout.NORTH);
-
-        JPanel lista = new JPanel();
-        lista.setLayout(new BoxLayout(lista, BoxLayout.Y_AXIS));
-        lista.setBackground(COLOR_FONDO_GRIS);
 
         List<Conversacion> conversaciones = gestor.getConversacionesUsuarioActivo();
         if (conversaciones.isEmpty()) {
-            JLabel vacio = new JLabel("No tienes conversaciones todavía. Ve a Tienda y pulsa 'Mensaje' en un artículo.");
+            JPanel panelVacio = new JPanel(new BorderLayout());
+            panelVacio.setBackground(Color.WHITE);
+            panelVacio.setBorder(BorderFactory.createLineBorder(COLOR_BORDE, 1, true));
+            JLabel vacio = new JLabel("No tienes conversaciones todavía. Ve a Tienda y pulsa 'Mensaje' en un artículo.", SwingConstants.CENTER);
             vacio.setFont(new Font("SansSerif", Font.ITALIC, 15));
-            vacio.setForeground(Color.GRAY);
-            lista.add(vacio);
-        } else {
-            for (Conversacion conv : conversaciones) {
-                Usuario otro = conv.getComprador() == gestor.getUsuarioActivo()
-                        ? conv.getVendedor() : conv.getComprador();
-                String ultimoMsg = conv.getMensajes().isEmpty()
-                        ? ""
-                        : conv.getMensajes().get(conv.getMensajes().size() - 1).getTexto();
-
-                JPanel fila = new JPanel(new BorderLayout(15, 5));
-                fila.setBackground(Color.WHITE);
-                fila.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(new Color(220, 220, 220)),
-                        new EmptyBorder(12, 15, 12, 15)
-                ));
-                fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 75));
-
-                JLabel lblInfo = new JLabel("<html><b>" + conv.getArticulo().getTitulo() + "</b> · Chat con <b>"
-                        + otro.getNombreUsuario() + "</b><br><font color='gray'>" + ultimoMsg + "</font></html>");
-
-                JPanel botonesChat = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-                botonesChat.setBackground(Color.WHITE);
-
-                JButton btnAbrir = crearBotonConResaltado("Abrir chat");
-                btnAbrir.setBackground(COLOR_PRIMARIO);
-                btnAbrir.setForeground(Color.WHITE);
-                btnAbrir.addActionListener(e -> abrirChat(conv));
-
-                botonesChat.add(btnAbrir);
-
-                fila.add(lblInfo, BorderLayout.CENTER);
-                fila.add(botonesChat, BorderLayout.EAST);
-                lista.add(fila);
-                lista.add(Box.createVerticalStrut(10));
-            }
+            vacio.setForeground(COLOR_TEXTO_SECUNDARIO);
+            panelVacio.add(vacio, BorderLayout.CENTER);
+            contenedor.add(panelVacio, BorderLayout.CENTER);
+            mostrarContenido(contenedor);
+            return;
         }
 
-        contenedor.add(new JScrollPane(lista), BorderLayout.CENTER);
+        JPanel panelDetalleChat = new JPanel(new BorderLayout());
+        panelDetalleChat.setBackground(COLOR_FONDO_GRIS);
+
+        JPanel listaIzquierda = new JPanel();
+        listaIzquierda.setLayout(new BoxLayout(listaIzquierda, BoxLayout.Y_AXIS));
+        listaIzquierda.setBackground(Color.WHITE);
+        listaIzquierda.setBorder(new EmptyBorder(8, 8, 8, 8));
+
+        for (Conversacion conv : conversaciones) {
+            Usuario otro = conv.getComprador() == gestor.getUsuarioActivo()
+                    ? conv.getVendedor() : conv.getComprador();
+            String ultimoMsg = conv.getMensajes().isEmpty()
+                    ? "Sin mensajes aún"
+                    : conv.getMensajes().get(conv.getMensajes().size() - 1).getTexto();
+
+            JPanel item = new JPanel(new BorderLayout(10, 4));
+            item.setBackground(Color.WHITE);
+            item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            item.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_BORDE),
+                    new EmptyBorder(10, 10, 10, 10)));
+            item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
+
+            JLabel lblMini = new JLabel(cargarIcono(conv.getArticulo().getRutaImagen(), 46, 46));
+            JLabel lblInfo = new JLabel("<html><b>" + conv.getArticulo().getTitulo() + "</b><br>"
+                    + "<span style='color:#007782'>" + otro.getNombreUsuario() + "</span> · "
+                    + "<font color='gray'>" + ultimoMsg + "</font></html>");
+
+            item.add(lblMini, BorderLayout.WEST);
+            item.add(lblInfo, BorderLayout.CENTER);
+
+            item.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    panelDetalleChat.removeAll();
+                    panelDetalleChat.add(new PanelChat(conv, gestor.getUsuarioActivo(), null), BorderLayout.CENTER);
+                    panelDetalleChat.revalidate();
+                    panelDetalleChat.repaint();
+                }
+
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    item.setBackground(new Color(233, 242, 243));
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    item.setBackground(Color.WHITE);
+                }
+            });
+
+            listaIzquierda.add(item);
+        }
+
+        // Abrir la primera conversación por defecto
+        panelDetalleChat.add(new PanelChat(conversaciones.get(0), gestor.getUsuarioActivo(), null), BorderLayout.CENTER);
+
+        JScrollPane scrollLista = new JScrollPane(listaIzquierda);
+        scrollLista.setBorder(BorderFactory.createLineBorder(COLOR_BORDE, 1, true));
+        scrollLista.setPreferredSize(new Dimension(330, 0));
+
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, scrollLista, panelDetalleChat);
+        split.setDividerLocation(340);
+        split.setBorder(null);
+        split.setOpaque(false);
+
+        contenedor.add(split, BorderLayout.CENTER);
         mostrarContenido(contenedor);
     }
-
     public boolean asegurarSesion() {
         if (gestor.getUsuarioActivo() != null) {
             return true;

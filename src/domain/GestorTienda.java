@@ -294,6 +294,9 @@ public class GestorTienda {
         if (usuarioActivo == null) {
             throw new IllegalStateException("Inicia sesión para contactar al vendedor.");
         }
+        if (articulo.getVendedor() == usuarioActivo) {
+            throw new IllegalStateException("No puedes enviarte mensajes a ti mismo sobre tu propio artículo.");
+        }
         for (Conversacion conversacion : conversaciones) {
             if (conversacion.getArticulo() == articulo && conversacion.getComprador() == usuarioActivo) {
                 return conversacion;

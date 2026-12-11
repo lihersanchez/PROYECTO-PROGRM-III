@@ -1,18 +1,8 @@
 package gui;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.GridLayout;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTextArea;
+import java.awt.*;
+import java.util.List;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 import domain.Articulo;
@@ -23,57 +13,119 @@ public class DialogoDetalleArticulo extends JDialog {
     private static final long serialVersionUID = 1L;
     private boolean comprado = false;
     private boolean quiereContactar = false;
+    private int indiceFoto = 0;
 
     public DialogoDetalleArticulo(JFramePrincipal padre, GestorTienda gestor, Articulo art) {
         super(padre, art.getTitulo(), true);
-        setSize(700, 460);
+        setSize(760, 500);
         setLocationRelativeTo(padre);
 
-        JPanel root = new JPanel(new BorderLayout(20, 20));
+        JPanel root = new JPanel(new BorderLayout(20, 15));
         root.setBackground(Color.WHITE);
-        root.setBorder(new EmptyBorder(20, 20, 20, 20));
+        root.setBorder(new EmptyBorder(18, 18, 18, 18));
 
-        JLabel lblImg = new JLabel(JFramePrincipal.cargarFotosArticulo(art.getRutaImagen(), 280, 320).get(0));
-        root.add(lblImg, BorderLayout.WEST);
+        JPanel panelGaleria = new JPanel(new BorderLayout(8, 8));
+        panelGaleria.setBackground(new Color(248, 250, 252));
+        panelGaleria.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(225, 230, 235)),
+                new EmptyBorder(10, 10, 10, 10)));
+
+        List<ImageIcon> fotos = JFramePrincipal.cargarFotosArticulo(art.getRutaImagen(), 320, 320);
+        JLabel lblImg = new JLabel(fotos.get(0));
+        lblImg.setHorizontalAlignment(SwingConstants.CENTER);
+
+        JLabel lblContador = new JLabel("Foto 1 de " + fotos.size(), SwingConstants.CENTER);
+        lblContador.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        lblContador.setForeground(Color.GRAY);
+
+        JButton btnAnt = new JButton("◀");
+        JButton btnSig = new JButton("▶");
+        btnAnt.setEnabled(fotos.size() > 1);
+        btnSig.setEnabled(fotos.size() > 1);
+
+        btnAnt.addActionListener(e -> {
+            indiceFoto = (indiceFoto - 1 + fotos.size()) % fotos.size();
+            lblImg.setIcon(fotos.get(indiceFoto));
+            lblContador.setText("Foto " + (indiceFoto + 1) + " de " + fotos.size());
+        });
+        btnSig.addActionListener(e -> {
+            indiceFoto = (indiceFoto + 1) % fotos.size();
+            lblImg.setIcon(fotos.get(indiceFoto));
+            lblContador.setText("Foto " + (indiceFoto + 1) + " de " + fotos.size());
+        });
+
+        JPanel barraNavFotos = new JPanel(new BorderLayout());
+        barraNavFotos.setOpaque(false);
+        barraNavFotos.add(btnAnt, BorderLayout.WEST);
+        barraNavFotos.add(lblContador, BorderLayout.CENTER);
+        barraNavFotos.add(btnSig, BorderLayout.EAST);
+
+        panelGaleria.add(lblImg, BorderLayout.CENTER);
+        panelGaleria.add(barraNavFotos, BorderLayout.SOUTH);
 
         JPanel info = new JPanel();
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setBackground(Color.WHITE);
 
-        JLabel lblTit = new JLabel(art.getTitulo());
-        lblTit.setFont(new Font("SansSerif", Font.BOLD, 22));
+        JLabel lblCategoria = new JLabel(art.getCategoria() + " > " + art.getSubcategoria());
+        lblCategoria.setFont(new Font("SansSerif", Font.BOLD, 11));
+        lblCategoria.setForeground(Color.GRAY);
 
+        JLabel lblTit = new JLabel(art.getTitulo());
+        lblTit.setFont(new Font("SansSerif", Font.BOLD, 21));
+
+        double tasa = art.getPrecio() * 0.05 + 0.70;
         JLabel lblPrec = new JLabel(String.format("%.2f €", art.getPrecio()));
-        lblPrec.setFont(new Font("SansSerif", Font.BOLD, 20));
+        lblPrec.setFont(new Font("SansSerif", Font.BOLD, 22));
         lblPrec.setForeground(JFramePrincipal.COLOR_PRIMARIO);
 
-        double tasa = 0.70 + (art.getPrecio() * 0.05);
         JLabel lblTasa = new JLabel(String.format("+ %.2f € Protección al comprador", tasa));
+        lblTasa.setFont(new Font("SansSerif", Font.PLAIN, 12));
         lblTasa.setForeground(Color.GRAY);
 
         JTextArea txtDesc = new JTextArea(art.getDescripcion());
         txtDesc.setWrapStyleWord(true);
         txtDesc.setLineWrap(true);
         txtDesc.setEditable(false);
-        txtDesc.setBackground(new Color(248, 248, 248));
-        txtDesc.setBorder(new EmptyBorder(8, 8, 8, 8));
+        txtDesc.setBackground(new Color(248, 249, 250));
+        txtDesc.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        JPanel gridSpecs = new JPanel(new GridLayout(3, 2, 6, 4));
+        gridSpecs.setBackground(Color.WHITE);
+        gridSpecs.setMaximumSize(new Dimension(Integer.MAX_VALUE, 75));
+        gridSpecs.add(new JLabel("Marca: " + art.getMarca()));
+        gridSpecs.add(new JLabel("Talla: " + art.getTalla()));
+        gridSpecs.add(new JLabel("Estado: " + art.getEstado()));
+        gridSpecs.add(new JLabel("Likes: ♥ " + art.getLikes()));
+        gridSpecs.add(new JLabel("Vendedor: " + art.getVendedor().getNombreUsuario()));
+        gridSpecs.add(new JLabel("Ubicación: " + art.getVendedor().getCiudad()));
 
         JComboBox<String> cbEnvio = new JComboBox<>(new String[] {
-            "Punto Pack - 2.99 €",
-            "Envío a domicilio - 4.99 €"
+                "Punto Pack - 2.99 €",
+                "Envío a domicilio - 4.99 €"
         });
+        cbEnvio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+
+        JLabel lblTotal = new JLabel();
+        lblTotal.setFont(new Font("SansSerif", Font.BOLD, 14));
+        Runnable actualizarTotal = () -> {
+            double envio = cbEnvio.getSelectedIndex() == 0 ? 2.99 : 4.99;
+            lblTotal.setText(String.format("Total final con envío: %.2f €", art.getPrecio() + tasa + envio));
+        };
+        actualizarTotal.run();
+        cbEnvio.addActionListener(e -> actualizarTotal.run());
 
         JPanel panelBotones = new JPanel(new GridLayout(1, 2, 10, 0));
         panelBotones.setBackground(Color.WHITE);
+        panelBotones.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
         JButton btnComprar = JFramePrincipal.crearBotonConResaltado("Comprar ahora");
         btnComprar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnComprar.setForeground(Color.WHITE);
-        btnComprar.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnComprar.setFont(new Font("SansSerif", Font.BOLD, 13));
+
         btnComprar.addActionListener(e -> {
-            if (!padre.asegurarSesion()) {
-                return;
-            }
+            if (!padre.asegurarSesion()) return;
             double costeEnvio = cbEnvio.getSelectedIndex() == 0 ? 2.99 : 4.99;
             try {
                 Transaccion t = gestor.comprarArticulo(art, costeEnvio);
@@ -84,13 +136,12 @@ public class DialogoDetalleArticulo extends JDialog {
                         "Confirmación de compra", JOptionPane.INFORMATION_MESSAGE);
                 dispose();
             } catch (IllegalStateException ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage(),
-                        "No se pudo completar la compra", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo completar la compra", JOptionPane.ERROR_MESSAGE);
             }
         });
 
         JButton btnChat = JFramePrincipal.crearBotonConResaltado("Contactar vendedor");
-        btnChat.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnChat.setFont(new Font("SansSerif", Font.BOLD, 13));
         btnChat.addActionListener(e -> {
             quiereContactar = true;
             dispose();
@@ -99,29 +150,28 @@ public class DialogoDetalleArticulo extends JDialog {
         panelBotones.add(btnComprar);
         panelBotones.add(btnChat);
 
+        info.add(lblCategoria);
+        info.add(Box.createVerticalStrut(4));
         info.add(lblTit);
-        info.add(Box.createVerticalStrut(5));
+        info.add(Box.createVerticalStrut(6));
         info.add(lblPrec);
         info.add(lblTasa);
-        info.add(Box.createVerticalStrut(12));
-        info.add(new JLabel("Marca: " + art.getMarca() + " | Talla: " + art.getTalla()));
-        info.add(new JLabel("Estado: " + art.getEstado()));
-        info.add(new JLabel("Vendedor: " + art.getVendedor().getNombreUsuario() + " (" + art.getVendedor().getCiudad() + ")"));
         info.add(Box.createVerticalStrut(10));
         info.add(txtDesc);
         info.add(Box.createVerticalStrut(10));
+        info.add(gridSpecs);
+        info.add(Box.createVerticalStrut(10));
         info.add(cbEnvio);
+        info.add(Box.createVerticalStrut(6));
+        info.add(lblTotal);
         info.add(Box.createVerticalStrut(12));
         info.add(panelBotones);
 
+        root.add(panelGaleria, BorderLayout.WEST);
         root.add(info, BorderLayout.CENTER);
-        add(root);
+        setContentPane(root);
     }
 
-    public boolean isComprado() { 
-    	return comprado; 
-    	}
-    public boolean isQuiereContactar() { 
-    	return quiereContactar; 
-    	}
+    public boolean isComprado() { return comprado; }
+    public boolean isQuiereContactar() { return quiereContactar; }
 }

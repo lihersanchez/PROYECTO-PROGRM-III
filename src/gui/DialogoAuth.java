@@ -1,20 +1,8 @@
 package gui;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionListener;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
+import java.awt.*;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-
 import domain.GestorTienda;
 
 public class DialogoAuth extends JDialog {
@@ -23,78 +11,106 @@ public class DialogoAuth extends JDialog {
 
     public DialogoAuth(JFrame padre, GestorTienda gestor) {
         super(padre, "Acceso a UrbanDeal", true);
-        setSize(420, 380);
+        setSize(450, 390);
         setLocationRelativeTo(padre);
 
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(Color.WHITE);
+
+        JPanel banner = new JPanel(new GridLayout(2, 1));
+        banner.setBackground(JFramePrincipal.COLOR_PRIMARIO);
+        banner.setBorder(new EmptyBorder(14, 18, 14, 18));
+        JLabel lblTitulo = new JLabel("Bienvenido a UrbanDeal");
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
+        lblTitulo.setForeground(Color.WHITE);
+        JLabel lblSub = new JLabel("Compra y vende moda y tecnología de segunda mano");
+        lblSub.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        lblSub.setForeground(new Color(225, 245, 242));
+        banner.add(lblTitulo);
+        banner.add(lblSub);
+
         JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(new Font("SansSerif", Font.BOLD, 13));
 
-        // Pestaña 1: Iniciar sesión
-        JPanel pLogin = new JPanel(new GridLayout(6, 1, 8, 8));
-        pLogin.setBorder(new EmptyBorder(15, 25, 15, 25));
-
-        JLabel lblHint = new JLabel("Prueba: Moreno, Ignacio, admin (clave: 1234 / Admin1234)");
-        lblHint.setFont(new Font("SansSerif", Font.ITALIC, 11));
-        lblHint.setForeground(Color.GRAY);
+        JPanel pLogin = new JPanel(new GridBagLayout());
+        pLogin.setBackground(Color.WHITE);
+        pLogin.setBorder(new EmptyBorder(16, 20, 16, 20));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 4, 6, 4);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         JTextField txtUser = new JTextField();
         JPasswordField txtPass = new JPasswordField();
 
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.3;
+        pLogin.add(new JLabel("Usuario o Email:"), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.7;
+        pLogin.add(txtUser, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.3;
+        pLogin.add(new JLabel("Contraseña:"), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.7;
+        pLogin.add(txtPass, gbc);
+
         JButton btnEntrar = JFramePrincipal.crearBotonConResaltado("Iniciar sesión");
         btnEntrar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnEntrar.setForeground(Color.WHITE);
+        btnEntrar.setFont(new Font("SansSerif", Font.BOLD, 13));
 
-        JButton btnDemo = JFramePrincipal.crearBotonConResaltado("Entrar como Moreno");
+        JButton btnDemo = JFramePrincipal.crearBotonConResaltado("Acceso rápido (Moreno)");
         btnDemo.addActionListener(e -> {
             gestor.iniciarSesion("Moreno", "1234");
             autenticado = true;
             dispose();
         });
 
-        pLogin.add(lblHint);
-        pLogin.add(new JLabel("Usuario o Email:"));
-        pLogin.add(txtUser);
-        pLogin.add(new JLabel("Contraseña:"));
-        pLogin.add(txtPass);
-
-        JPanel pBotonesLogin = new JPanel(new GridLayout(1, 2, 8, 0));
-        pBotonesLogin.add(btnEntrar);
+        JPanel pBotonesLogin = new JPanel(new GridLayout(1, 2, 10, 0));
+        pBotonesLogin.setBackground(Color.WHITE);
         pBotonesLogin.add(btnDemo);
-        pLogin.add(pBotonesLogin);
+        pBotonesLogin.add(btnEntrar);
 
-        ActionListener accionLogin = e -> {
+        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
+        pLogin.add(pBotonesLogin, gbc);
+
+        JLabel lblHint = new JLabel("Cuentas demo: Moreno (1234) | Ignacio (1234) | admin (Admin1234)", SwingConstants.CENTER);
+        lblHint.setFont(new Font("SansSerif", Font.ITALIC, 11));
+        lblHint.setForeground(Color.GRAY);
+        gbc.gridy = 3;
+        pLogin.add(lblHint, gbc);
+
+        btnEntrar.addActionListener(e -> {
             if (gestor.iniciarSesion(txtUser.getText().trim(), new String(txtPass.getPassword()))) {
                 autenticado = true;
                 dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.",
-                        "Error de acceso", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Error de acceso", JOptionPane.ERROR_MESSAGE);
             }
-        };
-        btnEntrar.addActionListener(accionLogin);
-        txtPass.addActionListener(accionLogin);
+        });
+        getRootPane().setDefaultButton(btnEntrar);
 
-        // Pestaña 2: Registro
-        JPanel pReg = new JPanel(new GridLayout(9, 1, 5, 5));
-        pReg.setBorder(new EmptyBorder(12, 25, 12, 25));
+        JPanel pReg = new JPanel(new GridBagLayout());
+        pReg.setBackground(Color.WHITE);
+        pReg.setBorder(new EmptyBorder(14, 20, 14, 20));
+        GridBagConstraints gbcR = new GridBagConstraints();
+        gbcR.insets = new Insets(5, 4, 5, 4);
+        gbcR.fill = GridBagConstraints.HORIZONTAL;
 
         JTextField rUser = new JTextField();
         JTextField rEmail = new JTextField();
         JTextField rCiudad = new JTextField();
         JPasswordField rPass = new JPasswordField();
 
-        JButton btnRegistrar = JFramePrincipal.crearBotonConResaltado("Crear cuenta");
+        agregarCampo(pReg, gbcR, 0, "Usuario *:", rUser);
+        agregarCampo(pReg, gbcR, 1, "Email *:", rEmail);
+        agregarCampo(pReg, gbcR, 2, "Ciudad:", rCiudad);
+        agregarCampo(pReg, gbcR, 3, "Contraseña *:", rPass);
+
+        JButton btnRegistrar = JFramePrincipal.crearBotonConResaltado("Crear cuenta (+100 € bienvenida)");
         btnRegistrar.setBackground(JFramePrincipal.COLOR_PRIMARIO);
         btnRegistrar.setForeground(Color.WHITE);
-
-        pReg.add(new JLabel("Nombre de usuario:"));
-        pReg.add(rUser);
-        pReg.add(new JLabel("Correo electrónico:"));
-        pReg.add(rEmail);
-        pReg.add(new JLabel("Ciudad:"));
-        pReg.add(rCiudad);
-        pReg.add(new JLabel("Contraseña:"));
-        pReg.add(rPass);
-        pReg.add(btnRegistrar);
+        btnRegistrar.setFont(new Font("SansSerif", Font.BOLD, 13));
+        gbcR.gridx = 0; gbcR.gridy = 4; gbcR.gridwidth = 2;
+        pReg.add(btnRegistrar, gbcR);
 
         btnRegistrar.addActionListener(e -> {
             String nombre = rUser.getText().trim();
@@ -103,29 +119,37 @@ public class DialogoAuth extends JDialog {
             String pass = new String(rPass.getPassword());
 
             if (nombre.isEmpty() || email.isEmpty() || pass.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Rellena usuario, email y contraseña.",
-                        "Campos incompletos", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Rellena usuario, email y contraseña.", "Campos incompletos", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             if (!email.contains("@")) {
-                JOptionPane.showMessageDialog(this, "Introduce un correo electrónico válido.",
-                        "Email inválido", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Introduce un correo electrónico válido.", "Email inválido", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            if (gestor.registrarUsuario(nombre, email, pass, ciudad.isEmpty() ? "Sin especificar" : ciudad)) {
+            if (ciudad.isEmpty()) ciudad = "Sin especificar";
+
+            if (gestor.registrarUsuario(nombre, email, pass, ciudad)) {
                 autenticado = true;
-                JOptionPane.showMessageDialog(this,
-                        "¡Bienvenido a UrbanDeal, " + nombre + "! Tienes 100,00 € de saldo inicial.");
+                JOptionPane.showMessageDialog(this, "¡Bienvenido a UrbanDeal, " + nombre + "! Tienes 100,00 € de saldo inicial.");
                 dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Ese nombre de usuario o email ya existe.",
-                        "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Ese nombre de usuario o email ya existe.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
         tabs.addTab("Iniciar sesión", pLogin);
         tabs.addTab("Registrarse", pReg);
-        add(tabs);
+
+        root.add(banner, BorderLayout.NORTH);
+        root.add(tabs, BorderLayout.CENTER);
+        setContentPane(root);
+    }
+
+    private void agregarCampo(JPanel p, GridBagConstraints gbc, int y, String label, JComponent c) {
+        gbc.gridx = 0; gbc.gridy = y; gbc.weightx = 0.35;
+        p.add(new JLabel(label), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.65;
+        p.add(c, gbc);
     }
 
     public boolean isAutenticado() {

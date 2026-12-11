@@ -1,12 +1,15 @@
 package domain;
 
+import java.util.Arrays;
+import java.util.List;
+
 public enum Subcategoria {
-    ROPA("Ropa", Categoria.HOMBRE),
-    CALZADO("Calzado", Categoria.HOMBRE),
-    ACCESORIOS("Accesorios", Categoria.HOMBRE),
-    VAQUEROS("Vaqueros", Categoria.HOMBRE),
-    CAMISETAS("Camisetas y camisas", Categoria.HOMBRE),
-    ABRIGOS("Abrigos y chaquetas", Categoria.HOMBRE),
+    ROPA("Ropa", Categoria.HOMBRE, Categoria.MUJER, Categoria.NINOS),
+    CALZADO("Calzado", Categoria.HOMBRE, Categoria.MUJER, Categoria.NINOS),
+    ACCESORIOS("Accesorios", Categoria.HOMBRE, Categoria.MUJER),
+    VAQUEROS("Vaqueros", Categoria.HOMBRE, Categoria.MUJER),
+    CAMISETAS("Camisetas y camisas", Categoria.HOMBRE, Categoria.MUJER),
+    ABRIGOS("Abrigos y chaquetas", Categoria.HOMBRE, Categoria.MUJER),
     VESTIDOS("Vestidos", Categoria.MUJER),
     BOLSOS("Bolsos", Categoria.MUJER),
     MOVILES("Móviles y tablets", Categoria.ELECTRONICA),
@@ -16,15 +19,19 @@ public enum Subcategoria {
     JUGUETES("Juguetes", Categoria.NINOS);
 
     private final String nombreVisible;
-    private final Categoria categoriaPadre;
+    private final List<Categoria> categoriasPadre;
 
-    Subcategoria(String nombreVisible, Categoria categoriaPadre) {
+    Subcategoria(String nombreVisible, Categoria... categoriasPadre) {
         this.nombreVisible = nombreVisible;
-        this.categoriaPadre = categoriaPadre;
+        this.categoriasPadre = Arrays.asList(categoriasPadre);
+    }
+
+    public boolean perteneceACategoria(Categoria cat) {
+        return categoriasPadre.contains(cat);
     }
 
     public Categoria getCategoriaPadre() {
-        return categoriaPadre;
+        return categoriasPadre.get(0);
     }
 
     @Override
